@@ -38,8 +38,26 @@ export type CaptureOptions = {
  *
  * Intrinsic elements start with lowercase or have hyphens.
  * These are skipped during tracking as they are always available.
+ *
+ * @param name - Component name captured from a JSX runtime callsite.
+ * @returns `true` when the name represents an intrinsic element that should be
+ * skipped during component tracking.
  */
 const isIntrinsicName = (name: string): boolean => /^[a-z]|-/.test(name);
+
+/**
+ * Checks whether a captured component name is a compiler/runtime helper rather
+ * than an author-facing MDX component.
+ *
+ * These names can appear in compiled JSX runtime output, but they should not
+ * be forwarded through the loadable component registry.
+ *
+ * @param name - Component name captured from a JSX runtime callsite.
+ * @returns `true` when the name is a compiler helper that should be excluded
+ * from captured component usage.
+ */
+const isCompilerHelperComponentName = (name: string): boolean =>
+  name === '_Fragment' || name === 'Fragment';
 
 /**
  * Extracts MDX import mappings from a Program AST.
@@ -201,6 +219,7 @@ export const createCaptureTransformer = (
          * and do not need to be passed to nested MDX includes.
          */
         if (isIntrinsicName(name)) return;
+        if (isCompilerHelperComponentName(name)) return;
         if (seenComponentNames.has(name)) return;
         seenComponentNames.add(name);
         componentNames.push(name);
