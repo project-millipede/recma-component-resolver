@@ -1,6 +1,6 @@
 {
   "name": "recma-component-resolver",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": false,
   "type": "module",
   "description": "Build-time component capture and selective forwarding for nested MDX includes.",
